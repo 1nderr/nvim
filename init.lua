@@ -523,10 +523,10 @@ vim.pack.add { gh 'christoomey/vim-tmux-navigator' }
 -- Buffer tabs along the top with letter-based picking
 vim.pack.add { gh 'romgrk/barbar.nvim' }
 vim.keymap.set('n', '<leader>br', '<cmd>BufferRestore<CR>', { desc = 'Restore Buffer' })
-vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Close Buffer' })
-vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Close All Buffers' })
-vim.keymap.set('n', '<leader>br', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Close Buffers Right' })
-vim.keymap.set('n', '<leader>bl', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Close Buffers Left' })
+vim.keymap.set('n', '<leader>bdd', '<cmd>BufferClose<CR>', { desc = 'Delete Current Buffer' })
+vim.keymap.set('n', '<leader>bda', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All Other Buffers' })
+vim.keymap.set('n', '<leader>bdr', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Delete Buffers Right' })
+vim.keymap.set('n', '<leader>bdl', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Delete Buffers Left' })
 for i = 1, 9 do
   vim.keymap.set('n', '<leader>' .. i, '<cmd>BufferGoto ' .. i .. '<CR>')
   require('which-key').add { '<leader>' .. i, hidden = true }
