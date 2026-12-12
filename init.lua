@@ -503,6 +503,7 @@ require('which-key').setup {
   },
   spec = {
     { '<leader>b', group = 'Buffer' },
+    { '<leader>bd', group = 'Delete' },
     { '<leader>s', group = 'Search' },
     { '<leader>g', group = 'Git' },
     { '<leader>d', group = 'Diagnostics' },
