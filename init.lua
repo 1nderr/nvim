@@ -93,7 +93,7 @@ vim.filetype.add {
 
 vim.diagnostic.config {
   severity_sort = true,
-  float = { source = 'if_many', max_width = 60 },
+  float = { source = false, max_width = 60, anchor_bias = 'below', header = '' },
   underline = false,
   -- Shows a color on lines with a diagnostic
   signs = {
@@ -130,21 +130,33 @@ vim.api.nvim_create_autocmd('CursorHold', {
 })
 
 vim.keymap.set('n', '<leader>dn', ']d', { remap = true, desc = 'Diagnostic Next' })
-vim.keymap.set('n', '<leader>dN', '[d', { remap = true, desc = 'Diagnostic Previous' })
+vim.keymap.set('n', '<leader>dp', '[d', { remap = true, desc = 'Diagnostic Previous' })
 
 -- ============================================================
 -- SECTION 3: GENERAL KEYMAPS & AUTOCMDS
 -- ============================================================
 
--- nohlsearch turns off highlighting from the last search
--- w saves to disk
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR><cmd>w<CR>')
-vim.keymap.set('n', '<leader>l', function() vim.o.relativenumber = not vim.o.relativenumber end, { desc = 'Toggle Relative Lines' })
-vim.keymap.set('n', '<leader>rr', ':%s/', { desc = 'Replace' })
+vim.keymap.set('n', '<Esc>', function()
+  -- Closes floating panels
+  local win = vim.b.lsp_floating_preview
+  if win and vim.api.nvim_win_is_valid(win) then vim.api.nvim_win_close(win, true) end
+
+  -- Clears highlights
+  vim.cmd.nohlsearch()
+
+  -- Clears multicursors
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace 'nvim.multicursor', 0, -1)
+
+  -- Saves
+  vim.cmd.write()
+end)
+
 vim.keymap.set('n', '<leader>rc', ':%s/\\C', { desc = 'Replace (Case Sensitive)' })
 vim.keymap.set('v', '<leader>rr', ':s/', { desc = 'Replace' })
 vim.keymap.set('v', '<leader>rc', ':s/\\C', { desc = 'Replace (Case Sensitive)' })
 vim.keymap.set('n', '<leader>z', '<cmd>set wrap!<CR>', { desc = 'Toggle wrap' })
+vim.keymap.set('n', 'q', '<Nop>', { desc = 'Disable macro recording' })
+vim.keymap.set({ 'n', 'i', 'v' }, '<F1>', '<Nop>', { desc = 'Disable help key' })
 
 -- Sets paste to paste and keep register intact
 vim.keymap.set('v', 'p', 'P')
@@ -256,7 +268,7 @@ vim.keymap.set('n', '<leader>gi', function() gitsigns.preview_hunk_inline() end,
 vim.keymap.set('n', '<leader>gr', function() gitsigns.reset_hunk() end, { desc = 'Git Reset Hunk' })
 vim.keymap.set('n', '<leader>gb', function() gitsigns.blame_line() end, { desc = 'Git Blame Line' })
 vim.keymap.set('n', '<leader>gn', function() gitsigns.nav_hunk 'next' end, { desc = 'Next Git Hunk' })
-vim.keymap.set('n', '<leader>gN', function() gitsigns.nav_hunk 'prev' end, { desc = 'Prev Git Hunk' })
+vim.keymap.set('n', '<leader>gp', function() gitsigns.nav_hunk 'prev' end, { desc = 'Prev Git Hunk' })
 
 -- Git Conflict
 -- Enables features for choosing git conflict changes
@@ -270,7 +282,7 @@ vim.keymap.set('n', '<leader>ci', '<Plug>(git-conflict-theirs)', { desc = 'Confl
 vim.keymap.set('n', '<leader>cb', '<Plug>(git-conflict-both)', { desc = 'Conflict: Choose Both' })
 vim.keymap.set('n', '<leader>c0', '<Plug>(git-conflict-none)', { desc = 'Conflict: Choose None' })
 vim.keymap.set('n', '<leader>cn', '<Plug>(git-conflict-next-conflict)', { desc = 'Conflict: Next' })
-vim.keymap.set('n', '<leader>cN', '<Plug>(git-conflict-prev-conflict)', { desc = 'Conflict: Previous' })
+vim.keymap.set('n', '<leader>cp', '<Plug>(git-conflict-prev-conflict)', { desc = 'Conflict: Previous' })
 
 -- Disables diagnostics inside the current buffer if there is a conflict to reduce error noise
 vim.api.nvim_create_autocmd('User', {
@@ -287,14 +299,9 @@ vim.api.nvim_create_autocmd('User', {
 -- Lualine
 -- Displays a status line at the bottom
 
--- Disables the default auto setup of vim-tpipeline. This makes it not override some of the
--- things I display via the tmux config
-vim.g.tpipeline_autoembed = 0
-
 vim.pack.add {
   'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-lualine/lualine.nvim',
-  'https://github.com/vimpostor/vim-tpipeline',
 }
 require('lualine').setup {
   options = {
@@ -311,29 +318,20 @@ require('lualine').setup {
   },
 }
 
--- Autocommands that make it so that it doesn't attempt to set the last status after focus has
--- been regained. Otherwise, a second status bar would show up above the vim-tpipeline one.
-local tpipeline_hide = vim.api.nvim_create_augroup('tpipeline-hide-status', { clear = true })
-local function hide_status()
-  vim.schedule(function() vim.o.laststatus = 0 end)
-end
-vim.api.nvim_create_autocmd({ 'FocusGained' }, { group = tpipeline_hide, callback = hide_status })
-vim.api.nvim_create_autocmd('OptionSet', { group = tpipeline_hide, pattern = 'background', callback = hide_status })
-
 -- Markdown Preview
 -- Displays a markdown file in your web browser
 vim.pack.add {
-  gh 'selimacerbas/live-server.nvim',
-  gh 'selimacerbas/markdown-preview.nvim',
+  gh 'selimacerbas/kitehost.nvim',
+  gh 'selimacerbas/mdkite.nvim',
 }
-require('live_server').setup {}
-require('markdown_preview').setup {}
+require('kitehost').setup {}
+require('mdkite').setup {}
 
 -- Only displays the Markdown Preview toggle if its a markdown file type
 vim.api.nvim_create_autocmd('FileType', {
   pattern = 'markdown',
   desc = 'Markdown preview toggle',
-  callback = function(ev) vim.keymap.set('n', '<leader>m', '<cmd>MarkdownPreview<CR>', { buffer = ev.buf, desc = 'Markdown Preview' }) end,
+  callback = function(ev) vim.keymap.set('n', '<leader>m', '<cmd>MdKite<CR>', { buffer = ev.buf, desc = 'Markdown Preview' }) end,
 })
 
 -- Render Markdown
@@ -412,9 +410,6 @@ snacks.setup {
       },
     },
   },
-  terminal = { -- floating terminal
-    win = { position = 'float', border = 'rounded', width = 0.5, height = 0.5 },
-  },
   words = {}, -- highlight word you are hovering over
 }
 
@@ -422,14 +417,13 @@ vim.keymap.set('n', '<leader>e', function() snacks.explorer { cwd = vim.fn.getcw
 vim.keymap.set('n', '<leader>sf', function() snacks.picker.files { hidden = true } end, { desc = 'Search Files' })
 vim.keymap.set('n', '<leader>sa', function() snacks.picker.grep { hidden = true, regex = false } end, { desc = 'Search in All Files' })
 vim.keymap.set('n', '<leader>sr', function() snacks.picker.recent() end, { desc = 'Search Recent Files' })
-vim.keymap.set('n', '<leader>gs', function() snacks.picker.git_status() end, { desc = 'Git Status' })
+vim.keymap.set('n', '<leader>sg', function() snacks.picker.git_status() end, { desc = 'Search Git Status' })
 vim.keymap.set('n', '<leader>sd', function() snacks.picker.diagnostics() end, { desc = 'Search Diagnostics' })
-vim.keymap.set('n', '<leader>bs', function() snacks.picker.buffers() end, { desc = 'Search Buffers' })
+vim.keymap.set('n', '<leader>sb', function() snacks.picker.buffers() end, { desc = 'Search Buffers' })
 vim.keymap.set('n', 'gd', function() snacks.picker.lsp_definitions() end, { desc = 'Goto Definition' })
 vim.keymap.set('n', 'gr', function() snacks.picker.lsp_references() end, { desc = 'References', nowait = true })
 vim.keymap.set('n', '<leader>ss', function() snacks.picker.lsp_symbols() end, { desc = 'Search Symbols' })
 vim.keymap.set('n', '<leader>go', function() snacks.gitbrowse.open() end, { desc = 'GitHub Open' })
-vim.keymap.set({ 'n', 't' }, '<F8>', function() snacks.terminal.toggle() end, { desc = 'Terminal' })
 
 -- Treesitter
 -- Managers tree-sitter parsers which turn source code into an AST for syntax highlighting and code actions
@@ -483,7 +477,7 @@ require('neoscroll').setup()
 -- Adds a scrollbar to the right side of the window
 vim.pack.add { gh 'petertriho/nvim-scrollbar' }
 require('scrollbar').setup {
-  handlers = { gitsigns = true },
+  providers = { gitsigns = true },
 }
 
 -- Spectre
@@ -530,6 +524,9 @@ vim.pack.add { gh 'christoomey/vim-tmux-navigator' }
 vim.pack.add { gh 'romgrk/barbar.nvim' }
 vim.keymap.set('n', '<leader>br', '<cmd>BufferRestore<CR>', { desc = 'Restore Buffer' })
 vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Close Buffer' })
+vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Close All Buffers' })
+vim.keymap.set('n', '<leader>br', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Close Buffers Right' })
+vim.keymap.set('n', '<leader>bl', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Close Buffers Left' })
 for i = 1, 9 do
   vim.keymap.set('n', '<leader>' .. i, '<cmd>BufferGoto ' .. i .. '<CR>')
   require('which-key').add { '<leader>' .. i, hidden = true }
@@ -543,13 +540,17 @@ conform.setup {
   format_on_save = function() return { timeout_ms = 500, lsp_format = 'fallback' } end,
   formatters_by_ft = {
     bash = { 'shfmt' },
+    css = { 'prettierd', 'prettier', stop_after_first = true },
     gdscript = { 'gdscript-formatter' },
     gdshader = { 'clang-format' },
     go = { 'golines', 'goimports', 'gofumpt' },
+    html = { 'prettierd', 'prettier', stop_after_first = true },
     javascript = { 'prettierd', 'prettier', stop_after_first = true },
     json = { 'prettierd', 'prettier', stop_after_first = true },
+    less = { 'prettierd', 'prettier', stop_after_first = true },
     lua = { 'stylua' },
     python = { 'ruff_fix', 'ruff_organize_imports', 'ruff_format' },
+    scss = { 'prettierd', 'prettier', stop_after_first = true },
     sh = { 'shfmt' },
     typescript = { 'prettierd', 'prettier', stop_after_first = true },
     vue = { 'prettierd', 'prettier', stop_after_first = true },
@@ -577,18 +578,18 @@ vim.pack.add { gh 'b0o/schemastore.nvim' }
 
 local servers = {
   basedpyright = {
-    settings = {
-      basedpyright = {
-        analysis = {
-          typeCheckingMode = 'standard',
-        },
-      },
-    },
+    -- This is to fix a bug where renaming a file causes every file in the Python project to open
+    on_attach = function(client)
+      local ops = client.server_capabilities.workspace and client.server_capabilities.workspace.fileOperations
+      if ops then ops.willRename = nil end
+    end,
   },
 
   bashls = {
     filetypes = { 'sh', 'bash', 'zsh' },
   },
+
+  cssls = {},
 
   gdscript = {
     cmd = vim.lsp.rpc.connect('127.0.0.1', tonumber(os.getenv 'GDScript_Port' or '6005')),
@@ -614,6 +615,8 @@ local servers = {
       },
     },
   },
+
+  html = {},
 
   jsonls = {
     settings = {
