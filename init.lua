@@ -93,7 +93,7 @@ vim.filetype.add {
 
 vim.diagnostic.config {
   severity_sort = true,
-  float = { source = false, max_width = 60, anchor_bias = 'below', header = '' },
+  float = { source = false, max_width = 60, header = '' },
   underline = false,
   -- Shows a color on lines with a diagnostic
   signs = {
