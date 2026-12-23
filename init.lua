@@ -405,44 +405,6 @@ vim.keymap.set('n', 'gr', function() snacks.picker.lsp_references() end, { desc 
 vim.keymap.set('n', '<leader>ss', function() snacks.picker.lsp_symbols() end, { desc = 'Symbols' })
 vim.keymap.set('n', '<leader>go', function() snacks.gitbrowse.open() end, { desc = 'Open in GitHub' })
 
--- Treesitter
--- Managers tree-sitter parsers which turn source code into an AST for syntax highlighting and code actions
-vim.pack.add { gh 'nvim-treesitter/nvim-treesitter' }
-require('nvim-treesitter').install {
-  'bash',
-  'css',
-  'csv',
-  'diff',
-  'dockerfile',
-  'gdshader',
-  'gdscript',
-  'go',
-  'godot_resource',
-  'gomod',
-  'gosum',
-  'gotmpl',
-  'html',
-  'javascript',
-  'jsdoc',
-  'json',
-  'lua',
-  'luadoc',
-  'make',
-  'markdown',
-  'markdown_inline',
-  'python',
-  'query',
-  'regex',
-  'scss',
-  'tsv',
-  'typescript',
-  'vim',
-  'vimdoc',
-  'vue',
-  'yaml',
-  'zsh',
-}
-
 -- Autocommand that starts treesitter for the currently opened file type
 vim.api.nvim_create_autocmd('FileType', {
   callback = function() pcall(vim.treesitter.start) end,
@@ -547,6 +509,44 @@ conform.setup {
     yaml = { 'prettierd', 'prettier', stop_after_first = true },
     zsh = { 'shfmt' },
   },
+}
+
+-- Treesitter
+-- Managers tree-sitter parsers which turn source code into an AST for syntax highlighting and code actions
+vim.pack.add { gh 'nvim-treesitter/nvim-treesitter' }
+require('nvim-treesitter').install {
+  'bash',
+  'css',
+  'csv',
+  'diff',
+  'dockerfile',
+  'gdshader',
+  'gdscript',
+  'go',
+  'godot_resource',
+  'gomod',
+  'gosum',
+  'gotmpl',
+  'html',
+  'javascript',
+  'jsdoc',
+  'json',
+  'lua',
+  'luadoc',
+  'make',
+  'markdown',
+  'markdown_inline',
+  'python',
+  'query',
+  'regex',
+  'scss',
+  'tsv',
+  'typescript',
+  'vim',
+  'vimdoc',
+  'vue',
+  'yaml',
+  'zsh',
 }
 
 -- ============================================================
