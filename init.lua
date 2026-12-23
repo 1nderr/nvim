@@ -382,8 +382,12 @@ snacks.setup {
         hidden = true, -- show dotfiles
         ignored = true, -- show gitignored files
         exclude = { '*.gd.uid', '*.tscn' },
-        layout = { preset = 'default', preview = true }, -- float instead of sidebar
         jump = { close = true }, -- closes when you open a file
+        layout = {
+          -- Sets the preview to be vertical mode if there isn't enough horizontal space
+          preview = true,
+          preset = function() return vim.o.columns >= 120 and 'default' or 'vertical' end,
+        },
         win = {
           list = {
             keys = {
