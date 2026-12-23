@@ -10,10 +10,6 @@ vim.loader.enable()
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Disables the Netrw file explorer
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
 -- Re-reads the file if it has been changed outside of Vim
 vim.o.autoread = true
 
@@ -297,7 +293,6 @@ vim.api.nvim_create_autocmd('User', {
 
 -- Lualine
 -- Displays a status line at the bottom
-
 vim.pack.add {
   'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-lualine/lualine.nvim',
@@ -397,6 +392,7 @@ snacks.setup {
   gitbrowse = {}, -- open files in GitHub
   explorer = {}, -- file tree
   image = {}, -- render images
+  words = {}, -- highlight word you are hovering over
   picker = { -- search tool
     hidden = true,
     sources = {
@@ -406,10 +402,18 @@ snacks.setup {
         exclude = { '*.gd.uid', '*.tscn' },
         layout = { preset = 'default', preview = true }, -- float instead of sidebar
         jump = { close = true }, -- closes when you open a file
+        win = {
+          list = {
+            keys = {
+              ['<C-h>'] = 'close',
+              ['<C-l>'] = 'close',
+              ['<Esc>'] = 'close',
+            },
+          },
+        },
       },
     },
   },
-  words = {}, -- highlight word you are hovering over
 }
 
 vim.keymap.set('n', '<leader>e', function() snacks.explorer { cwd = vim.fn.getcwd() } end, { desc = 'Explorer' })
@@ -476,7 +480,16 @@ require('neoscroll').setup()
 -- Adds a scrollbar to the right side of the window
 vim.pack.add { gh 'petertriho/nvim-scrollbar' }
 require('scrollbar').setup {
-  providers = { gitsigns = true },
+  providers = { marks = false, gitsigns = true },
+  scrollbar = {
+    track = {
+      highlight = { bg = '#2E3440' },
+    },
+    thumb = {
+      highlight = { bg = '#4C566A' },
+      blend = 0,
+    },
+  },
 }
 
 -- Spectre
