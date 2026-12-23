@@ -151,9 +151,8 @@ vim.keymap.set('n', '<Esc>', function()
   vim.cmd.write()
 end)
 
-vim.keymap.set('n', '<leader>rc', ':%s/\\C', { desc = 'Replace (Case Sensitive)' })
-vim.keymap.set('v', '<leader>rr', ':s/', { desc = 'Replace' })
-vim.keymap.set('v', '<leader>rc', ':s/\\C', { desc = 'Replace (Case Sensitive)' })
+vim.keymap.set({ 'n', 'v' }, '<leader>rr', ':%s/', { desc = 'Replace' })
+vim.keymap.set({ 'n', 'v' }, '<leader>rc', ':%s/\\C', { desc = 'Replace (Case Sensitive)' })
 vim.keymap.set('n', '<leader>z', '<cmd>set wrap!<CR>', { desc = 'Toggle wrap' })
 vim.keymap.set('n', 'q', '<Nop>', { desc = 'Disable macro recording' })
 vim.keymap.set({ 'n', 'i', 'v' }, '<F1>', '<Nop>', { desc = 'Disable help key' })
@@ -523,11 +522,11 @@ vim.pack.add { gh 'christoomey/vim-tmux-navigator' }
 -- Barbar
 -- Buffer tabs along the top with letter-based picking
 vim.pack.add { gh 'romgrk/barbar.nvim' }
-vim.keymap.set('n', '<leader>br', '<cmd>BufferRestore<CR>', { desc = 'Restore Buffer' })
-vim.keymap.set('n', '<leader>bdd', '<cmd>BufferClose<CR>', { desc = 'Delete Current Buffer' })
-vim.keymap.set('n', '<leader>bda', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All Other Buffers' })
-vim.keymap.set('n', '<leader>bdr', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Delete Buffers Right' })
-vim.keymap.set('n', '<leader>bdl', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Delete Buffers Left' })
+vim.keymap.set('n', '<leader>bb', '<cmd>BufferRestore<CR>', { desc = 'Restore Buffer' })
+vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Delete Current Buffer' })
+vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All Other Buffers' })
+vim.keymap.set('n', '<leader>br', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Delete Buffers Right' })
+vim.keymap.set('n', '<leader>bl', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Delete Buffers Left' })
 for i = 1, 9 do
   vim.keymap.set('n', '<leader>' .. i, '<cmd>BufferGoto ' .. i .. '<CR>')
   require('which-key').add { '<leader>' .. i, hidden = true }
@@ -594,7 +593,7 @@ local servers = {
 
   gdscript = {
     cmd = vim.lsp.rpc.connect('127.0.0.1', tonumber(os.getenv 'GDScript_Port' or '6005')),
-    filetypes = { 'gd', 'gdscript', 'gdscript3' },
+    filetypes = { 'gdscript' },
     root_markers = { 'project.godot', '.git' },
   },
 
