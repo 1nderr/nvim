@@ -13,6 +13,9 @@ vim.g.maplocalleader = ' '
 -- Re-reads the file if it has been changed outside of Vim
 vim.o.autoread = true
 
+-- Disables the status line
+vim.opt.laststatus = 0
+
 -- Long lines run off-screen instead of wrapping
 vim.o.wrap = false
 
@@ -290,27 +293,6 @@ vim.api.nvim_create_autocmd('User', {
   pattern = 'GitConflictResolved',
   callback = function() vim.diagnostic.enable(true, { bufnr = 0 }) end,
 })
-
--- Lualine
--- Displays a status line at the bottom
-vim.pack.add {
-  'https://github.com/nvim-tree/nvim-web-devicons',
-  'https://github.com/nvim-lualine/lualine.nvim',
-}
-require('lualine').setup {
-  options = {
-    component_separators = { left = '', right = '' },
-    section_separators = { left = '', right = '' },
-  },
-  sections = {
-    lualine_a = { 'mode' },
-    lualine_b = { 'branch', 'diff', 'diagnostics' },
-    lualine_c = { 'filename' },
-    lualine_x = {},
-    lualine_y = {},
-    lualine_z = {},
-  },
-}
 
 -- Markdown Preview
 -- Displays a markdown file in your web browser
