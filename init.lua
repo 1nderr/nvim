@@ -128,8 +128,8 @@ vim.api.nvim_create_autocmd('CursorHold', {
   end,
 })
 
-vim.keymap.set('n', '<leader>dn', ']d', { remap = true, desc = 'Diagnostic Next' })
-vim.keymap.set('n', '<leader>dp', '[d', { remap = true, desc = 'Diagnostic Previous' })
+vim.keymap.set('n', '<leader>dn', ']d', { remap = true, desc = 'Next' })
+vim.keymap.set('n', '<leader>dp', '[d', { remap = true, desc = 'Previous' })
 
 -- ============================================================
 -- SECTION 3: GENERAL KEYMAPS & AUTOCMDS
@@ -150,8 +150,7 @@ vim.keymap.set('n', '<Esc>', function()
   vim.cmd.write()
 end)
 
-vim.keymap.set({ 'n', 'v' }, '<leader>rr', ':%s/', { desc = 'Replace' })
-vim.keymap.set({ 'n', 'v' }, '<leader>rc', ':%s/\\C', { desc = 'Replace (Case Sensitive)' })
+vim.keymap.set({ 'n', 'v' }, '<leader>rr', ':%s/', { desc = 'Current File' })
 vim.keymap.set('n', '<leader>z', '<cmd>set wrap!<CR>', { desc = 'Toggle wrap' })
 vim.keymap.set('n', 'q', '<Nop>', { desc = 'Disable macro recording' })
 vim.keymap.set({ 'n', 'i', 'v' }, '<F1>', '<Nop>', { desc = 'Disable help key' })
@@ -243,30 +242,16 @@ vim.api.nvim_create_autocmd('FileType', {
   callback = function(args) require('csvview').enable(args.buf) end,
 })
 
--- Alternating row colors in csv/tsv files. Shades every other row, skipping the header
-local csv_stripes = vim.api.nvim_create_namespace 'csv-stripes'
-vim.api.nvim_set_decoration_provider(csv_stripes, {
-  on_win = function(_, _, buf) return vim.bo[buf].filetype == 'csv' or vim.bo[buf].filetype == 'tsv' end,
-  on_line = function(_, _, buf, row)
-    if row > 0 and row % 2 == 0 then vim.api.nvim_buf_set_extmark(buf, csv_stripes, row, 0, { line_hl_group = 'CsvRowStripe', ephemeral = true }) end
-  end,
-})
-
--- Fidget
--- Displays notifications and LSP loading messages in the bottom right
-vim.pack.add { gh 'j-hui/fidget.nvim' }
-require('fidget').setup {}
-
 -- Gitsigns
 -- Displays git symbols on left side bar and enables git hunk and blame features
 vim.pack.add { gh 'lewis6991/gitsigns.nvim' }
 local gitsigns = require 'gitsigns'
 
-vim.keymap.set('n', '<leader>gi', function() gitsigns.preview_hunk_inline() end, { desc = 'Git Inline Preview' })
-vim.keymap.set('n', '<leader>gr', function() gitsigns.reset_hunk() end, { desc = 'Git Reset Hunk' })
-vim.keymap.set('n', '<leader>gb', function() gitsigns.blame_line() end, { desc = 'Git Blame Line' })
-vim.keymap.set('n', '<leader>gn', function() gitsigns.nav_hunk 'next' end, { desc = 'Next Git Hunk' })
-vim.keymap.set('n', '<leader>gp', function() gitsigns.nav_hunk 'prev' end, { desc = 'Prev Git Hunk' })
+vim.keymap.set('n', '<leader>gi', function() gitsigns.preview_hunk_inline() end, { desc = 'Inline Preview' })
+vim.keymap.set('n', '<leader>gr', function() gitsigns.reset_hunk() end, { desc = 'Reset' })
+vim.keymap.set('n', '<leader>gb', function() gitsigns.blame_line() end, { desc = 'Blame' })
+vim.keymap.set('n', '<leader>gn', function() gitsigns.nav_hunk 'next' end, { desc = 'Next' })
+vim.keymap.set('n', '<leader>gp', function() gitsigns.nav_hunk 'prev' end, { desc = 'Previous' })
 
 -- Git Conflict
 -- Enables features for choosing git conflict changes
@@ -275,12 +260,12 @@ require('git-conflict').setup {
   default_mappings = false,
 }
 
-vim.keymap.set('n', '<leader>cc', '<Plug>(git-conflict-ours)', { desc = 'Conflict: Choose Current' })
-vim.keymap.set('n', '<leader>ci', '<Plug>(git-conflict-theirs)', { desc = 'Conflict: Choose Incoming' })
-vim.keymap.set('n', '<leader>cb', '<Plug>(git-conflict-both)', { desc = 'Conflict: Choose Both' })
-vim.keymap.set('n', '<leader>c0', '<Plug>(git-conflict-none)', { desc = 'Conflict: Choose None' })
-vim.keymap.set('n', '<leader>cn', '<Plug>(git-conflict-next-conflict)', { desc = 'Conflict: Next' })
-vim.keymap.set('n', '<leader>cp', '<Plug>(git-conflict-prev-conflict)', { desc = 'Conflict: Previous' })
+vim.keymap.set('n', '<leader>cc', '<Plug>(git-conflict-ours)', { desc = 'Current' })
+vim.keymap.set('n', '<leader>ci', '<Plug>(git-conflict-theirs)', { desc = 'Incoming' })
+vim.keymap.set('n', '<leader>cb', '<Plug>(git-conflict-both)', { desc = 'Both' })
+vim.keymap.set('n', '<leader>c0', '<Plug>(git-conflict-none)', { desc = 'None' })
+vim.keymap.set('n', '<leader>cn', '<Plug>(git-conflict-next-conflict)', { desc = 'Next' })
+vim.keymap.set('n', '<leader>cp', '<Plug>(git-conflict-prev-conflict)', { desc = 'Previous' })
 
 -- Disables diagnostics inside the current buffer if there is a conflict to reduce error noise
 vim.api.nvim_create_autocmd('User', {
@@ -307,10 +292,9 @@ require('mdkite').setup {}
 vim.api.nvim_create_autocmd('FileType', {
   pattern = 'markdown',
   desc = 'Markdown preview toggle',
-  callback = function(ev) vim.keymap.set('n', '<leader>m', '<cmd>MdKite<CR>', { buffer = ev.buf, desc = 'Markdown Preview' }) end,
+  callback = function(ev) vim.keymap.set('n', '<leader>mp', '<cmd>MdKite<CR>', { buffer = ev.buf, desc = 'Browser Preview' }) end,
 })
 
--- Render Markdown
 -- Render Markdown inside of Neovim
 vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
 local function setup_render_markdown()
@@ -329,6 +313,13 @@ vim.api.nvim_create_autocmd('OptionSet', {
     setup_render_markdown()
     require('render-markdown.api').render { buf = vim.api.nvim_get_current_buf() }
   end,
+})
+
+-- Only displays the Markdown Render toggle if its a markdown file type
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'markdown',
+  desc = 'Markdown render toggle',
+  callback = function(ev) vim.keymap.set('n', '<leader>mr', '<cmd>RenderMarkdown toggle<CR>', { buffer = ev.buf, desc = 'Toggle Render' }) end,
 })
 
 -- Nord
@@ -403,16 +394,16 @@ snacks.setup {
 }
 
 vim.keymap.set('n', '<leader>e', function() snacks.explorer { cwd = vim.fn.getcwd() } end, { desc = 'Explorer' })
-vim.keymap.set('n', '<leader>sf', function() snacks.picker.files { hidden = true } end, { desc = 'Search Files' })
-vim.keymap.set('n', '<leader>sa', function() snacks.picker.grep { hidden = true, regex = false } end, { desc = 'Search in All Files' })
-vim.keymap.set('n', '<leader>sr', function() snacks.picker.recent() end, { desc = 'Search Recent Files' })
-vim.keymap.set('n', '<leader>sg', function() snacks.picker.git_status() end, { desc = 'Search Git Status' })
-vim.keymap.set('n', '<leader>sd', function() snacks.picker.diagnostics() end, { desc = 'Search Diagnostics' })
-vim.keymap.set('n', '<leader>sb', function() snacks.picker.buffers() end, { desc = 'Search Buffers' })
+vim.keymap.set('n', '<leader>sf', function() snacks.picker.files { hidden = true } end, { desc = 'Files' })
+vim.keymap.set('n', '<leader>sa', function() snacks.picker.grep { hidden = true, regex = false } end, { desc = 'All Files' })
+vim.keymap.set('n', '<leader>sr', function() snacks.picker.recent() end, { desc = 'Recent Files' })
+vim.keymap.set('n', '<leader>sg', function() snacks.picker.git_status() end, { desc = 'Git Status' })
+vim.keymap.set('n', '<leader>sd', function() snacks.picker.diagnostics() end, { desc = 'Diagnostics' })
+vim.keymap.set('n', '<leader>sb', function() snacks.picker.buffers() end, { desc = 'Buffers' })
 vim.keymap.set('n', 'gd', function() snacks.picker.lsp_definitions() end, { desc = 'Goto Definition' })
-vim.keymap.set('n', 'gr', function() snacks.picker.lsp_references() end, { desc = 'References', nowait = true })
-vim.keymap.set('n', '<leader>ss', function() snacks.picker.lsp_symbols() end, { desc = 'Search Symbols' })
-vim.keymap.set('n', '<leader>go', function() snacks.gitbrowse.open() end, { desc = 'GitHub Open' })
+vim.keymap.set('n', 'gr', function() snacks.picker.lsp_references() end, { desc = 'Goto References', nowait = true })
+vim.keymap.set('n', '<leader>ss', function() snacks.picker.lsp_symbols() end, { desc = 'Symbols' })
+vim.keymap.set('n', '<leader>go', function() snacks.gitbrowse.open() end, { desc = 'Open in GitHub' })
 
 -- Treesitter
 -- Managers tree-sitter parsers which turn source code into an AST for syntax highlighting and code actions
@@ -487,7 +478,7 @@ vim.pack.add {
 }
 require('spectre').setup {}
 
-vim.keymap.set('n', '<leader>rf', function() require('spectre').toggle() end, { desc = 'Replace in Files' })
+vim.keymap.set('n', '<leader>rf', function() require('spectre').toggle() end, { desc = 'All Files' })
 
 -- Which Key
 -- Progressively displays keymaps as you type them
@@ -501,12 +492,12 @@ require('which-key').setup {
   },
   spec = {
     { '<leader>b', group = 'Buffer' },
-    { '<leader>bd', group = 'Delete' },
-    { '<leader>s', group = 'Search' },
-    { '<leader>g', group = 'Git' },
-    { '<leader>d', group = 'Diagnostics' },
     { '<leader>c', group = 'Conflict' },
+    { '<leader>d', group = 'Diagnostics' },
+    { '<leader>g', group = 'Git' },
+    { '<leader>m', group = 'Markdown' },
     { '<leader>r', group = 'Replace', mode = { 'n', 'v' } },
+    { '<leader>s', group = 'Search' },
   },
 }
 
@@ -521,11 +512,11 @@ vim.pack.add { gh 'christoomey/vim-tmux-navigator' }
 -- Barbar
 -- Buffer tabs along the top with letter-based picking
 vim.pack.add { gh 'romgrk/barbar.nvim' }
-vim.keymap.set('n', '<leader>bb', '<cmd>BufferRestore<CR>', { desc = 'Restore Buffer' })
-vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Delete Current Buffer' })
-vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All Other Buffers' })
-vim.keymap.set('n', '<leader>br', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Delete Buffers Right' })
-vim.keymap.set('n', '<leader>bl', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Delete Buffers Left' })
+vim.keymap.set('n', '<leader>bb', '<cmd>BufferRestore<CR>', { desc = 'Restore' })
+vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Delete' })
+vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All' })
+vim.keymap.set('n', '<leader>br', '<cmd>BufferCloseBuffersRight<CR>', { desc = 'Delete Right' })
+vim.keymap.set('n', '<leader>bl', '<cmd>BufferCloseBuffersLeft<CR>', { desc = 'Delete Left' })
 for i = 1, 9 do
   vim.keymap.set('n', '<leader>' .. i, '<cmd>BufferGoto ' .. i .. '<CR>')
   require('which-key').add { '<leader>' .. i, hidden = true }
