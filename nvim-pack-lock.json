@@ -21,10 +21,6 @@
       "rev": "41b68cfa41ba587cce9dba48c047f4ca0befa02d",
       "src": "https://github.com/hat0uma/csvview.nvim"
     },
-    "fidget.nvim": {
-      "rev": "9e0201673e08e997e7cf52afca5565c70bd117f3",
-      "src": "https://github.com/j-hui/fidget.nvim"
-    },
     "git-conflict.nvim": {
       "rev": "4bbfdd92d547d2862a75b4e80afaf30e73f7bbb4",
       "src": "https://github.com/akinsho/git-conflict.nvim",
