@@ -147,10 +147,11 @@ vim.keymap.set('n', '<Esc>', function()
   vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace 'nvim.multicursor', 0, -1)
 
   -- Saves
-  vim.cmd.write()
+  if vim.bo.modified and vim.bo.buftype == '' and vim.bo.modifiable and not vim.bo.readonly and vim.api.nvim_buf_get_name(0) ~= '' then vim.cmd.update() end
 end)
 
-vim.keymap.set({ 'n', 'v' }, '<leader>rr', ':%s/', { desc = 'Current File' })
+vim.keymap.set('n', '<leader>rr', ':%s/', { desc = 'Current File' })
+vim.keymap.set('x', '<leader>rr', ':s/', { desc = 'Selection' })
 vim.keymap.set('n', '<leader>z', '<cmd>set wrap!<CR>', { desc = 'Toggle wrap' })
 vim.keymap.set('n', 'q', '<Nop>', { desc = 'Disable macro recording' })
 vim.keymap.set({ 'n', 'i', 'v' }, '<F1>', '<Nop>', { desc = 'Disable help key' })
