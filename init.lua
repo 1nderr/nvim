@@ -475,6 +475,12 @@ vim.pack.add { gh 'christoomey/vim-tmux-navigator' }
 -- Barbar
 -- Buffer tabs along the top with letter-based picking
 vim.pack.add { gh 'romgrk/barbar.nvim' }
+require('barbar').setup {
+  icons = {
+    buffer_index = true,
+  },
+}
+
 vim.keymap.set('n', '<leader>bb', '<cmd>BufferRestore<CR>', { desc = 'Restore' })
 vim.keymap.set('n', '<leader>bd', '<cmd>BufferClose<CR>', { desc = 'Delete' })
 vim.keymap.set('n', '<leader>ba', '<cmd>BufferCloseAllButCurrent<CR>', { desc = 'Delete All' })
